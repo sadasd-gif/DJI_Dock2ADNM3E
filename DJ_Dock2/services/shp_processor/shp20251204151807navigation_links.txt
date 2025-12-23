@@ -1,0 +1,2 @@
+网格ID,X坐标(原始),Y坐标(原始),经度(GCJ02),纬度(GCJ02),安卓版链接,iOS版链接,网页版(二维码)链接,网格面积(km²),包含外包矩形数量
+0,271147.65067709796,3372434.851389712,114.62144477601286,30.459684182751907,androidamap://navi?sourceApplication=航线规划&poiname=%E7%BD%91%E6%A0%BC0&lat=30.459684182751907&lon=114.62144477601286&dev=0&style=2,iosamap://navi?sourceApplication=航线规划&poiname=%E7%BD%91%E6%A0%BC0&lat=30.459684182751907&lon=114.62144477601286&dev=0&style=2,https://uri.amap.com/marker?position=114.62144477601286,30.459684182751907&name=%E7%BD%91%E6%A0%BC0&src=航线规划&coordinate=gaode,0.00,1

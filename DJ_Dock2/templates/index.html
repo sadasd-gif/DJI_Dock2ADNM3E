@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DJ_Dock2 - 遥感图像变化分析</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 800px;
+            border-radius: 8px;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+        }
+        
+        .file-upload-container {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            border-radius: 5px;
+        }
+        
+        .file-info {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .statistics-card, .insights-card {
+            background-color: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #eee;
+        }
+        
+        .result-images {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .result-images img {
+            max-width: 100%;
+            max-height: 400px;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-12 text-center mb-4">
+                <h1>DJ_Dock2 遥感图像变化分析平台</h1>
+                <p class="lead">上传前后时相遥感图像，利用大模型进行智能变化分析</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>大模型变化分析</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>上传前后时相的遥感图像，系统将使用大模型分析图像变化，并提供详细的变化报告。</p>
+                        <button id="openAiModal" class="btn btn-primary">开始分析</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>ODM处理</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>使用OpenDroneMap处理无人机影像，生成正射影像、点云和3D模型。</p>
+                        <a href="/odm" class="btn btn-secondary">前往ODM</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>图斑任务管理</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>获取和管理图斑任务，提取航点数据，生成航线文件。</p>
+                        <button type="button" class="btn btn-success" onclick="openTaskModal()">
+                            <i class="bi bi-list-task"></i> 获取图斑任务
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI分析模态框 -->
+    <div id="aiModal" class="modal">
+        <div class="modal-content">
+            <span id="closeAiModalBtn" class="close">&times;</span>
+            <h2>上传图像进行AI变化分析</h2>
+            <form id="aiForm">
+                <div class="mb-3">
+                    <label for="aiTaskName" class="form-label">任务名称</label>
+                    <input type="text" class="form-control" id="aiTaskName" placeholder="请输入任务名称">
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="file-upload-container">
+                            <h5>前时相图像</h5>
+                            <button type="button" id="selectBeforeImageBtn" class="btn btn-outline-primary">选择文件</button>
+                            <input type="file" id="beforeImageFile" accept=".tif,.tiff,.TIF,.TIFF" style="display: none;">
+                            <div id="beforeImageInfo" class="file-info"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="file-upload-container">
+                            <h5>后时相图像</h5>
+                            <button type="button" id="selectAfterImageBtn" class="btn btn-outline-primary">选择文件</button>
+                            <input type="file" id="afterImageFile" accept=".tif,.tiff,.TIF,.TIFF" style="display: none;">
+                            <div id="afterImageInfo" class="file-info"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <button type="button" id="startAnalysisBtn" class="btn btn-success">上传并分析</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 进度模态框 -->
+    <div id="progressModal" class="modal">
+        <div class="modal-content">
+            <span id="closeProgressModalBtn" class="close">&times;</span>
+            <h2>AI分析进度</h2>
+            <div class="progress mt-3">
+                <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <div class="text-center mt-2">
+                <span id="progressText">0%</span>
+            </div>
+            <div class="mt-3">
+                <p id="statusMessage">正在上传图片...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 结果模态框 -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <span id="closeResultModalBtn" class="close">&times;</span>
+            <h2>AI分析结果</h2>
+            
+            <div class="result-images">
+                <img id="resultImage" src="" alt="分析结果图像">
+                <img id="overlayImage" src="" alt="叠加层图像" style="display: none;">
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div id="statisticsContainer"></div>
+                </div>
+                <div class="col-md-6">
+                    <div id="insightsContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图斑任务模态框 -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content" style="width: 95%; max-width: 1200px;">
+            <span id="closeTaskModal" class="close">&times;</span>
+            <h2>获取图斑任务</h2>
+            
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label for="districtSelect" class="form-label">行政区</label>
+                    <select id="districtSelect" class="form-select">
+                        <option value="">全部</option>
+                        <option value="天心区">天心区</option>
+                        <option value="岳麓区">岳麓区</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="operatorInput" class="form-label">作业人员</label>
+                    <input type="text" id="operatorInput" class="form-control" placeholder="请输入作业人员姓名">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button id="queryTasksBtn" class="btn btn-primary">查询任务</button>
+                </div>
+            </div>
+            
+            <div id="taskLoader" class="text-center" style="display: none;">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">正在查询任务数据...</p>
+            </div>
+            
+            <div id="taskResultContainer" style="display: none;">
+                <div id="taskResultContent" class="table-responsive"></div>
+                <div id="paginationContainer" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/config.js"></script>
+    <script src="/static/js/ai_analysis.js"></script>
+    <script src="/static/js/taskService.js"></script>
+    <script src="/static/js/waypointExtractor.js"></script>
+    
+    <!-- 照片监控组件 -->
+    <script src="/static/photoMonitorService.js"></script>
+    <script src="/static/photoMonitorUI.js"></script>
+    
+    <script>
+        // 图斑任务相关变量
+        let taskModal;
+        let taskUI;
+        
+        // 打开图斑任务模态框
+        function openTaskModal() {
+            const modal = document.getElementById('taskModal');
+            if (modal) {
+                modal.style.display = 'block';
+                
+                // 初始化TaskUI（如果还没有初始化）
+                if (!window.taskUI) {
+                    initTaskUI();
+                }
+            }
+        }
+        
+        // 关闭图斑任务模态框
+        function closeTaskModal() {
+            const modal = document.getElementById('taskModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // 初始化TaskUI
+        function initTaskUI() {
+            class TaskUI {
+                constructor() {
+                    this.currentPage = 1;
+                    this.pageSize = 20;
+                    this.totalPages = 0;
+                    this.totalRecords = 0;
+                    this.initElements();
+                    this.bindEvents();
+                }
+
+                initElements() {
+                    this.districtSelect = document.getElementById('districtSelect');
+                    this.operatorInput = document.getElementById('operatorInput');
+                    this.queryBtn = document.getElementById('queryTasksBtn');
+                    this.taskLoader = document.getElementById('taskLoader');
+                    this.taskResultContainer = document.getElementById('taskResultContainer');
+                    this.taskResultContent = document.getElementById('taskResultContent');
+                    this.paginationContainer = document.getElementById('paginationContainer');
+                }
+
+                bindEvents() {
+                    if (this.queryBtn) {
+                        this.queryBtn.addEventListener('click', () => {
+                            this.currentPage = 1;
+                            this.queryTasks();
+                        });
+                    }
+                    
+                    // 绑定关闭按钮事件
+                    const closeBtn = document.getElementById('closeTaskModal');
+                    if (closeBtn) {
+                        closeBtn.addEventListener('click', closeTaskModal);
+                    }
+                    
+                    // 点击模态框外部关闭
+                    const modal = document.getElementById('taskModal');
+                    window.addEventListener('click', (event) => {
+                        if (event.target === modal) {
+                            closeTaskModal();
+                        }
+                    });
+                }
+
+                async queryTasks() {
+                    try {
+                        console.log(`开始查询任务数据: 页码=${this.currentPage}, 每页记录数=${this.pageSize}`);
+                        
+                        this.taskLoader.style.display = 'block';
+                        this.taskResultContainer.style.display = 'block';
+                        this.taskResultContent.innerHTML = '';
+                        this.paginationContainer.innerHTML = '';
+                        
+                        const filters = {
+                            district: this.districtSelect.value,
+                            operator: this.operatorInput.value
+                        };
+                        
+                        const response = await window.taskService.getTaskList(filters, this.currentPage, this.pageSize);
+                        console.log('API响应数据:', response);
+                        
+                        this.taskLoader.style.display = 'none';
+                        
+                        if (response && response.success) {
+                            this.totalRecords = parseInt(response.total) || 0;
+                            this.totalPages = Math.max(1, Math.ceil(this.totalRecords / this.pageSize));
+                            
+                            if (response.data && response.data.length > 0) {
+                                const tasksHtml = window.taskService.formatTasksToHtml(response.data);
+                                this.taskResultContent.innerHTML = tasksHtml;
+                                this.renderPagination();
+                            } else {
+                                this.taskResultContent.innerHTML = '<div class="alert alert-info">没有找到匹配的任务数据</div>';
+                                this.renderPagination();
+                            }
+                        } else {
+                            this.taskResultContent.innerHTML = `<div class="alert alert-danger">查询失败: ${response.message || '未知错误'}</div>`;
+                        }
+                    } catch (error) {
+                        console.error('查询任务数据时发生错误:', error);
+                        this.taskLoader.style.display = 'none';
+                        this.taskResultContent.innerHTML = `<div class="alert alert-danger">系统错误: ${error.message}</div>`;
+                    }
+                }
+
+                renderPagination() {
+                    if (this.totalPages <= 1) return;
+                    
+                    let paginationHtml = '<nav><ul class="pagination justify-content-center">';
+                    
+                    // 上一页
+                    paginationHtml += `<li class="page-item ${this.currentPage === 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="window.taskUI.goToPage(${this.currentPage - 1}); return false;">上一页</a>
+                    </li>`;
+                    
+                    // 页码
+                    const startPage = Math.max(1, this.currentPage - 2);
+                    const endPage = Math.min(this.totalPages, startPage + 4);
+                    
+                    for (let i = startPage; i <= endPage; i++) {
+                        paginationHtml += `<li class="page-item ${i === this.currentPage ? 'active' : ''}">
+                            <a class="page-link" href="#" onclick="window.taskUI.goToPage(${i}); return false;">${i}</a>
+                        </li>`;
+                    }
+                    
+                    // 下一页
+                    paginationHtml += `<li class="page-item ${this.currentPage === this.totalPages ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="window.taskUI.goToPage(${this.currentPage + 1}); return false;">下一页</a>
+                    </li>`;
+                    
+                    paginationHtml += '</ul></nav>';
+                    paginationHtml += `<p class="text-center text-muted">第 ${this.currentPage} 页，共 ${this.totalPages} 页，总计 ${this.totalRecords} 条记录</p>`;
+                    
+                    this.paginationContainer.innerHTML = paginationHtml;
+                }
+
+                goToPage(page) {
+                    if (page < 1 || page > this.totalPages) return;
+                    this.currentPage = page;
+                    this.queryTasks();
+                }
+            }
+            
+            window.taskUI = new TaskUI();
+        }
+    </script>
+</body>
+</html> 

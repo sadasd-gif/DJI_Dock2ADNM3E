@@ -1,0 +1,103 @@
+========================================
+DJ_Dock2 快速参考卡片
+========================================
+
+【U盘拷贝】
+Mac上执行：
+  cp -r /path/to/620/DJ_Dock2 /Volumes/USB/
+  cp -r "/path/to/620/dida_map(1)/dida_map(1) - 副本" /Volumes/USB/dida_map
+
+Linux上执行：
+  sudo cp -r /mnt/usb/DJ_Dock2 /opt/
+  sudo cp -r /mnt/usb/dida_map /opt/
+  sudo chown -R $USER:$USER /opt/DJ_Dock2 /opt/dida_map
+
+【部署后端】
+  cd /opt/DJ_Dock2
+  chmod +x deploy_linux.sh
+  ./deploy_linux.sh
+
+【部署前端】
+  cd /opt/dida_map
+  chmod +x deploy_frontend.sh
+  ./deploy_frontend.sh
+
+【服务管理】
+  # 后端
+  sudo systemctl start/stop/restart dj-dock2
+  sudo systemctl status dj-dock2
+  sudo journalctl -u dj-dock2 -f
+
+  # 前端
+  sudo systemctl start/stop/restart dj-dock2-frontend
+  sudo systemctl status dj-dock2-frontend
+  sudo journalctl -u dj-dock2-frontend -f
+
+【访问地址】
+  前端: http://服务器IP:8888
+  后端: http://服务器IP:8080
+
+【配置文件】
+  后端: /opt/DJ_Dock2/config.json
+  修改后: sudo systemctl restart dj-dock2
+
+【依赖安装顺序（重要！已验证✅）】
+  1. setuptools, wheel, Cython
+  2. numpy ← 必须最先
+  3. tornado, psycopg2-binary
+  4. requests, urllib3, aiohttp
+  5. GDAL (手动安装)
+  6. shapely, pyproj
+  7. Rtree, fiona
+  8. pandas
+  9. Pillow
+  10. opencv-python-headless
+  11. scipy
+  12. matplotlib
+  13. scikit-learn
+  14. geopandas
+  15. 其他业务库
+
+  ⚠️ 部署脚本已自动处理，无需手动！
+  📝 详见：依赖顺序验证.txt
+
+【常用命令】
+  # 查看端口
+  sudo netstat -tulpn | grep -E ':(8080|8888)'
+
+  # 查看进程
+  ps aux | grep python
+
+  # 测试API
+  curl http://localhost:8080/api/config
+  curl http://localhost:8888
+
+  # 重启所有服务
+  sudo systemctl restart dj-dock2 dj-dock2-frontend
+
+【问题排查】
+  1. 服务启动失败
+     sudo journalctl -u dj-dock2 -n 100
+
+  2. 依赖问题
+     cd /opt/DJ_Dock2
+     source venv/bin/activate
+     python3 -c "import numpy, tornado, cv2, geopandas"
+
+  3. 数据库问题
+     sudo systemctl status postgresql
+     psql -h localhost -U postgres -d task_db
+
+  4. 端口占用
+     sudo netstat -tulpn | grep :8080
+     sudo kill -9 <PID>
+
+【完全重新部署】
+  sudo systemctl stop dj-dock2 dj-dock2-frontend
+  rm -rf /opt/DJ_Dock2/venv /opt/dida_map/venv
+  cd /opt/DJ_Dock2 && ./deploy_linux.sh
+  cd /opt/dida_map && ./deploy_frontend.sh
+
+========================================
+详细文档：完整部署指南.md
+========================================

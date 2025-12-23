@@ -1,0 +1,190 @@
+========================================
+DJ_Dock2 清理后的文件清单
+========================================
+
+【根目录 - 核心文件】
+✓ app.py                      - 主程序入口
+✓ config.py                   - 配置管理类
+✓ config.json                 - 配置文件（保持原样）
+✓ requirements.txt            - 原始依赖文件
+✓ requirements_linux.txt      - Linux优化依赖（无冲突）
+✓ deploy_linux.sh             - 一键部署脚本
+✓ install_ubuntu_dependencies.sh - 系统依赖安装
+✓ README.md                   - 项目说明
+✓ 部署清单.txt                - 部署检查清单
+✓ 开始部署.txt                - 快速开始指南
+✓ 文件清单.txt                - 本文件
+
+【handlers/ - API处理器】31个文件
+✓ route_handler.py            - 航线生成
+✓ route_list_handler.py       - 航线列表
+✓ route_test_handler.py       - 航线测试
+✓ route_execute_handler.py    - 航线执行
+✓ download_handler.py         - 文件下载
+✓ flight_task_handlers.py     - 飞行任务
+✓ image_proxy_handler.py      - 图片代理
+✓ direct_image_handler.py     - 直接图片访问
+✓ odm_handler.py              - ODM处理
+✓ ai_handler.py               - AI分析
+✓ device_state_handler.py     - 设备状态
+✓ drone_status_handler.py     - 无人机状态
+✓ drone_data_handler.py       - 无人机数据WebSocket
+✓ drone_position_handler.py   - 无人机位置
+✓ location_websocket_handler.py - 位置WebSocket
+✓ gnss_websocket_handler.py   - GNSS WebSocket
+✓ test_waypoint_handler.py    - 测试航点（功能性）
+✓ waypoint_photo_handler.py   - 航点拍照
+✓ photo_upload_handler.py     - 照片上传
+✓ wayline_preview_handler.py  - 航线预览
+✓ shp_handler.py              - SHP文件处理
+✓ local_shp_handler.py        - 本地SHP处理
+✓ kmz_send_handler.py         - KMZ发送
+✓ kmz_download_handler.py     - KMZ下载
+✓ evidence_upload_handler.py  - 举证上传
+✓ live_stream_handler.py      - 直播流管理
+✓ manual_route_handler.py     - 手动航线上传
+✓ navigation_handler.py       - 导航相关
+✓ config_handler.py           - 配置信息
+✓ file_transfer_handler.py    - 文件传输
+✓ __init__.py                 - 包初始化
+
+【services/ - 业务服务】29个文件
+✓ dji_workflow_service.py     - 大疆工作流
+✓ dji_api_service.py          - 大疆API
+✓ kmz_generator.py            - KMZ生成
+✓ wayline_list_service.py     - 航线列表服务
+✓ flight_task_service.py      - 飞行任务服务
+✓ flight_task_media_service.py - 飞行任务媒体
+✓ odm_processing_service.py   - ODM处理服务
+✓ ai_analysis_service.py      - AI分析服务
+✓ device_state_service.py     - 设备状态服务
+✓ gnss_service.py             - GNSS服务
+✓ drone_data_service.py       - 无人机数据服务
+✓ shp_service.py              - SHP服务
+✓ database_service.py         - 数据库服务
+✓ task_sync_service.py        - 任务同步服务
+✓ waypoint_photo_service.py   - 航点拍照服务
+✓ photo_receiver_service.py   - 照片接收服务
+✓ task_context_manager.py     - 任务上下文管理
+✓ create_wayline_service.py   - 创建航线
+✓ add_user_to_project_service.py - 添加用户到项目
+✓ get_project_devices_service.py - 获取项目设备
+✓ shp_processor/              - SHP处理器子目录
+  ✓ kmz_generator.py          - KMZ生成器
+  ✓ process_shp_enhanced.py   - SHP增强处理
+  ✓ calculate_ground_coverage.py - 地面覆盖计算
+  ✓ __init__.py
+✓ __init__.py
+
+【task_module/ - 任务模块】
+✓ task_handler.py             - 任务处理器
+✓ waypoint_handler.py         - 航点处理器
+✓ task_service.py             - 任务服务
+✓ __init__.py
+
+【utils/ - 工具函数】
+✓ 各种工具函数
+
+【static/ - 静态文件】
+✓ HTML、CSS、JS等前端文件
+✓ results/ - 结果文件目录
+
+【templates/ - HTML模板】
+✓ index.html
+✓ odm_processing.html
+✓ device_state.html
+✓ 其他模板文件
+
+【docs/ - 文档】
+✓ create_tables.sql           - 数据库表结构
+✓ UBUNTU_DEPLOYMENT_CHECKLIST.md
+✓ UBUNTU_DEPLOYMENT_DEPENDENCIES.md
+✓ 其他文档
+
+【数据目录（运行时创建）】
+○ data/                       - 任务数据
+○ logs/                       - 日志文件
+○ temp/                       - 临时文件
+○ uploaded_photos/            - 上传照片
+○ uploaded_metadata/          - 照片元数据
+○ received_kmz/               - 接收的KMZ
+
+========================================
+已删除的文件（不影响功能）
+========================================
+
+【测试脚本】
+✗ test_photo_upload.py
+✗ test_photo_receiver.py
+✗ test_photo_receiver_standalone.py
+✗ test_center_matching.py
+✗ test_target_host_simulator.py
+✗ test_websocket_photo_broadcast.py
+✗ test_batch_route_modal.html
+✗ test_photo_upload.sh
+
+【验证脚本】
+✗ verify_fix.sh
+✗ verify_shp_files.py
+✗ quick_verify_shp.py
+
+【诊断脚本】
+✗ 快速诊断脚本.sh
+✗ 诊断网络连接.sh
+✗ 修复直播流.sh
+
+【文档（50+个中文MD文件）】
+✗ 所有中文.md文档（修复说明、诊断报告等）
+✗ MIGRATION_GUIDE.md（已删除，保留README.md）
+✗ DEPENDENCIES_SUMMARY.md
+✗ DEPLOYMENT_COMPLETE.md
+✗ README_修复总结.md
+✗ README_照片显示问题解决.md
+✗ RTSP流问题诊断报告.md
+
+【其他】
+✗ send_kmz_file.py（独立脚本）
+✗ kmz_receiver_production.py（独立脚本）
+✗ requirements_fixed.txt（已合并到requirements_linux.txt）
+✗ requirements_upload.txt（不需要）
+✗ quick_deploy.sh（已替换为deploy_linux.sh）
+✗ __pycache__/（Python缓存）
+✗ .venv_mac/（Mac虚拟环境）
+✗ test_waypoint_photo/（测试目录）
+✗ .DS_Store（Mac系统文件）
+
+========================================
+功能完整性确认
+========================================
+
+✓ 所有handlers都存在（31个）
+✓ 所有services都存在（29个）
+✓ 所有task_module都存在
+✓ app.py中的所有import都有对应文件
+✓ 配置文件完整
+✓ 部署脚本完整
+✓ 文档齐全
+
+【核心功能】
+✓ 航线规划和生成
+✓ 飞行任务管理
+✓ 照片上传和接收
+✓ 设备状态监控
+✓ 无人机数据WebSocket
+✓ ODM处理
+✓ AI分析
+✓ 数据库同步
+✓ SHP文件处理
+✓ 直播流管理
+✓ 导航功能
+
+========================================
+部署准备就绪！
+========================================
+
+现在可以：
+1. 将整个DJ_Dock2目录拷贝到U盘
+2. 在Linux服务器上运行 deploy_linux.sh
+3. 启动服务并验证
+
+详细步骤请查看：开始部署.txt

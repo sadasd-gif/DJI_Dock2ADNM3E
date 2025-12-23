@@ -1,0 +1,76 @@
+========================================
+DJ_Dock2 Linux部署清单
+========================================
+
+【必须拷贝的文件和目录】
+✓ app.py                      - 主程序
+✓ config.py                   - 配置类
+✓ config.json                 - 配置文件
+✓ requirements_linux.txt      - Linux依赖
+✓ requirements.txt            - 原始依赖（备用）
+✓ deploy_linux.sh             - 一键部署脚本
+✓ install_ubuntu_dependencies.sh - 系统依赖安装
+✓ README.md                   - 说明文档
+
+✓ handlers/                   - API处理器（必须）
+✓ services/                   - 业务服务（必须）
+✓ task_module/                - 任务模块（必须）
+✓ static/                     - 静态文件（必须）
+✓ templates/                  - HTML模板（必须）
+✓ utils/                      - 工具函数（必须）
+✓ docs/                       - 文档和SQL脚本（必须）
+
+【可选拷贝（如果有数据）】
+○ data/                       - 任务数据
+○ uploaded_photos/            - 已上传照片
+○ uploaded_metadata/          - 照片元数据
+○ received_kmz/               - 接收的KMZ文件
+
+【不需要拷贝】
+✗ logs/                       - 日志（会自动创建）
+✗ temp/                       - 临时文件（会自动创建）
+✗ config/                     - 配置缓存（会自动创建）
+✗ venv/                       - 虚拟环境（会重新创建）
+✗ __pycache__/                - Python缓存
+✗ .DS_Store                   - Mac系统文件
+
+========================================
+部署步骤
+========================================
+
+1. 在Mac上拷贝到U盘
+   cp -r /path/to/620/DJ_Dock2 /Volumes/YOUR_USB/
+
+2. 在Linux上拷贝文件
+   sudo cp -r /mnt/usb/DJ_Dock2 /opt/
+   sudo chown -R $USER:$USER /opt/DJ_Dock2
+
+3. 运行部署脚本
+   cd /opt/DJ_Dock2
+   chmod +x deploy_linux.sh
+   ./deploy_linux.sh
+
+4. 启动服务
+   sudo systemctl start dj-dock2
+
+========================================
+验证部署
+========================================
+
+✓ 服务状态: sudo systemctl status dj-dock2
+✓ API测试: curl http://localhost:8080/api/config
+✓ 查看日志: sudo journalctl -u dj-dock2 -f
+
+========================================
+配置说明
+========================================
+
+config.json 保持原样即可，部署脚本会自动处理：
+- 数据库密码（如果为空会提示输入）
+- 其他配置保持不变
+
+如需修改：
+vim /opt/DJ_Dock2/config.json
+sudo systemctl restart dj-dock2
+
+========================================

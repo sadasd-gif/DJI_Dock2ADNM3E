@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket连接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .log {
+            background: #f5f5f5;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #007bff;
+            padding-left: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>📡 WebSocket连接测试</h1>
+    
+    <div id="status" class="status disconnected">
+        ❌ 未连接
+    </div>
+    
+    <div>
+        <button onclick="connect()">连接</button>
+        <button onclick="disconnect()">断开</button>
+        <button onclick="sendTestMessage()">发送测试消息</button>
+        <button onclick="clearLog()">清空日志</button>
+    </div>
+    
+    <h2>连接信息</h2>
+    <div id="info">
+        <p><strong>WebSocket URL:</strong> <span id="wsUrl"></span></p>
+        <p><strong>连接状态:</strong> <span id="readyState"></span></p>
+    </div>
+    
+    <h2>消息日志</h2>
+    <div id="log" class="log"></div>
+    
+    <script>
+        let ws = null;
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${protocol}//${window.location.host}/api/drone/data/ws`;
+        
+        document.getElementById('wsUrl').textContent = wsUrl;
+        
+        function addLog(message, type = 'info') {
+            const log = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+            console.log(message);
+        }
+        
+        function updateStatus(connected) {
+            const status = document.getElementById('status');
+            if (connected) {
+                status.className = 'status connected';
+                status.textContent = '✅ 已连接';
+            } else {
+                status.className = 'status disconnected';
+                status.textContent = '❌ 未连接';
+            }
+        }
+        
+        function updateReadyState() {
+            const states = ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'];
+            const readyState = document.getElementById('readyState');
+            if (ws) {
+                readyState.textContent = `${ws.readyState} (${states[ws.readyState]})`;
+            } else {
+                readyState.textContent = 'N/A';
+            }
+        }
+        
+        function connect() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                addLog('⚠️ 已经连接，无需重复连接');
+                return;
+            }
+            
+            addLog(`📡 正在连接到: ${wsUrl}`);
+            
+            try {
+                ws = new WebSocket(wsUrl);
+                
+                ws.onopen = () => {
+                    addLog('✅ WebSocket连接成功！');
+                    updateStatus(true);
+                    updateReadyState();
+                };
+                
+                ws.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        addLog(`📨 收到消息: ${JSON.stringify(data, null, 2)}`);
+                        
+                        if (data.type === 'photo_uploaded') {
+                            addLog(`📸 照片上传通知: ${data.photo.filename}`);
+                        }
+                    } catch (error) {
+                        addLog(`❌ 解析消息失败: ${error.message}`);
+                    }
+                };
+                
+                ws.onerror = (error) => {
+                    addLog(`❌ WebSocket错误: ${error}`);
+                    console.error('WebSocket error:', error);
+                    updateReadyState();
+                };
+                
+                ws.onclose = (event) => {
+                    addLog(`🔌 WebSocket连接关闭 (code: ${event.code}, reason: ${event.reason})`);
+                    updateStatus(false);
+                    updateReadyState();
+                };
+                
+            } catch (error) {
+                addLog(`❌ 创建WebSocket失败: ${error.message}`);
+                console.error('Create WebSocket error:', error);
+            }
+        }
+        
+        function disconnect() {
+            if (ws) {
+                addLog('🔌 正在断开连接...');
+                ws.close();
+                ws = null;
+            } else {
+                addLog('⚠️ 没有活动的连接');
+            }
+        }
+        
+        function sendTestMessage() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addLog('❌ WebSocket未连接，无法发送消息');
+                return;
+            }
+            
+            const message = {
+                type: 'ping'
+            };
+            
+            addLog(`📤 发送测试消息: ${JSON.stringify(message)}`);
+            ws.send(JSON.stringify(message));
+        }
+        
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            addLog('🗑️ 日志已清空');
+        }
+        
+        // 页面加载时自动连接
+        window.addEventListener('load', () => {
+            addLog('🚀 页面加载完成');
+            addLog(`📍 当前地址: ${window.location.href}`);
+            addLog(`📡 WebSocket地址: ${wsUrl}`);
+            
+            // 自动连接
+            setTimeout(() => {
+                connect();
+            }, 1000);
+        });
+        
+        // 定期更新状态
+        setInterval(updateReadyState, 1000);
+    </script>
+</body>
+</html>

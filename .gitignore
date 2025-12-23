@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# 敏感配置文件
+DJ_Dock2/config.json
+
+# 日志和临时文件
+logs/
+temp/
+*.log
+
+# 上传的照片和元数据
+uploaded_photos/
+uploaded_metadata/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 虚拟环境
+venv/
+.venv/
+env/
+.env
+
+# 压缩包（太大）
+*.zip
+
+# 前端mediamtx二进制文件
+dida_map(1)/dida_map(1) - 副本/mediamtx
+
+# 后端日志文件
+后端日志

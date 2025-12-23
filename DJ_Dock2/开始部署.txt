@@ -1,0 +1,87 @@
+========================================
+🚀 DJ_Dock2 Linux部署 - 开始
+========================================
+
+【第一步】在Mac上拷贝到U盘
+----------------------------------------
+1. 插入U盘
+2. 打开终端，执行：
+   cp -r /path/to/620/DJ_Dock2 /Volumes/YOUR_USB/
+
+3. 确认文件完整（应该看到这些文件）：
+   ✓ app.py
+   ✓ config.json
+   ✓ deploy_linux.sh
+   ✓ requirements_linux.txt
+   ✓ handlers/ 目录
+   ✓ services/ 目录
+   ✓ task_module/ 目录
+
+【第二步】在Linux上拷贝文件
+----------------------------------------
+1. 插入U盘到Linux服务器
+
+2. 挂载U盘（如果没有自动挂载）：
+   sudo mkdir -p /mnt/usb
+   sudo mount /dev/sdb1 /mnt/usb
+
+3. 拷贝文件：
+   sudo cp -r /mnt/usb/DJ_Dock2 /opt/
+   sudo chown -R $USER:$USER /opt/DJ_Dock2
+
+4. 卸载U盘：
+   sudo umount /mnt/usb
+
+【第三步】运行一键部署
+----------------------------------------
+cd /opt/DJ_Dock2
+chmod +x deploy_linux.sh
+./deploy_linux.sh
+
+脚本会自动完成：
+✓ 安装系统依赖（GDAL、PostgreSQL等）
+✓ 创建Python虚拟环境
+✓ 安装Python依赖（无冲突版本）
+✓ 配置PostgreSQL数据库
+✓ 创建systemd服务
+✓ 配置防火墙
+
+过程中的提示：
+- "是否开始部署？" → 输入 y
+- "是否删除重建虚拟环境？" → 输入 n
+- "是否安装rasterio？" → 输入 n
+- "是否配置UFW防火墙？" → 输入 y
+- "是否启用UFW防火墙？" → 输入 y
+- "是否立即启动服务？" → 输入 y
+
+【第四步】验证部署
+----------------------------------------
+1. 检查服务状态：
+   sudo systemctl status dj-dock2
+   （应该显示 "active (running)"）
+
+2. 测试API：
+   curl http://localhost:8080/api/config
+
+3. 查看日志：
+   sudo journalctl -u dj-dock2 -f
+
+【完成！】
+----------------------------------------
+服务已启动，可以通过以下地址访问：
+- 后端API: http://服务器IP:8080
+- 配置API: http://服务器IP:8080/api/config
+
+服务管理命令：
+- 启动: sudo systemctl start dj-dock2
+- 停止: sudo systemctl stop dj-dock2
+- 重启: sudo systemctl restart dj-dock2
+- 状态: sudo systemctl status dj-dock2
+- 日志: sudo journalctl -u dj-dock2 -f
+
+配置文件：/opt/DJ_Dock2/config.json
+修改后重启：sudo systemctl restart dj-dock2
+
+========================================
+需要帮助？查看 README.md
+========================================

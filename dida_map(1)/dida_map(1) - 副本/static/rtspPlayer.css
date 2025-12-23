@@ -1,0 +1,324 @@
+/* 🎥 RTSP播放器样式 */
+
+.rtsp-player-container {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    width: 400px;
+    height: 300px;
+    background: #1a1a1a;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.rtsp-player-container.dragging {
+    cursor: move;
+    opacity: 0.9;
+}
+
+.rtsp-player-container.resizing {
+    cursor: nwse-resize;
+}
+
+.rtsp-player-container.minimized {
+    height: 50px;
+}
+
+/* 播放器头部 */
+.rtsp-player-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 10px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: move;
+    user-select: none;
+}
+
+.rtsp-player-title {
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.rtsp-player-header-controls {
+    display: flex;
+    gap: 5px;
+}
+
+.rtsp-control-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+    transition: all 0.2s ease;
+}
+
+.rtsp-control-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.rtsp-control-btn:active {
+    transform: scale(0.95);
+}
+
+/* 视频播放区域 */
+.rtsp-player-video-wrapper {
+    flex: 1;
+    position: relative;
+    background: #000;
+    overflow: hidden;
+    min-height: 200px; /* 确保最小高度 */
+    height: 100%; /* 强制高度 */
+}
+
+.rtsp-video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+    background: #000;
+    display: block !important;
+}
+
+/* 加载动画 */
+.rtsp-loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    z-index: 10;
+}
+
+.rtsp-loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #667eea;
+    border-radius: 50%;
+    animation: rtsp-spin 1s linear infinite;
+}
+
+@keyframes rtsp-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.rtsp-loading p {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+/* 错误提示 */
+.rtsp-error {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ff6b6b;
+    z-index: 10;
+}
+
+.rtsp-error p {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.rtsp-retry-btn {
+    padding: 8px 20px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.rtsp-retry-btn:hover {
+    background: #764ba2;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* 播放器控制栏 */
+.rtsp-player-controls {
+    background: #2a2a2a;
+    padding: 8px 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid #3a3a3a;
+}
+
+.rtsp-play-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #667eea;
+    color: white;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.rtsp-play-btn:hover {
+    background: #764ba2;
+    transform: scale(1.1);
+}
+
+.rtsp-status {
+    flex: 1;
+    color: #aaa;
+    font-size: 12px;
+}
+
+.rtsp-refresh-btn {
+    background: none;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 5px;
+    transition: all 0.2s ease;
+    animation: none;
+}
+
+.rtsp-refresh-btn:hover {
+    color: #4CAF50;
+    transform: scale(1.2);
+}
+
+.rtsp-refresh-btn:active {
+    animation: rtsp-rotate 0.6s ease;
+}
+
+@keyframes rtsp-rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.rtsp-settings-btn {
+    background: none;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 5px;
+    transition: all 0.2s ease;
+}
+
+.rtsp-settings-btn:hover {
+    color: white;
+    transform: scale(1.2);
+}
+
+/* 调整大小手柄 */
+.rtsp-resize-handle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 20px;
+    height: 20px;
+    cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 50%, #667eea 50%);
+    border-bottom-right-radius: 12px;
+}
+
+.rtsp-resize-handle:hover {
+    background: linear-gradient(135deg, transparent 50%, #764ba2 50%);
+}
+
+/* 全屏模式 */
+.rtsp-player-container:fullscreen {
+    width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0;
+    left: 0 !important;
+    bottom: 0 !important;
+}
+
+.rtsp-player-container:fullscreen .rtsp-resize-handle {
+    display: none;
+}
+
+.rtsp-player-container:fullscreen .rtsp-player-header {
+    background: rgba(26, 26, 26, 0.9);
+}
+
+/* WebKit全屏支持 */
+.rtsp-player-container:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0;
+    left: 0 !important;
+    bottom: 0 !important;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .rtsp-player-container {
+        width: 300px;
+        height: 225px;
+        left: 10px;
+        bottom: 10px;
+    }
+}
+
+/* 动画效果 */
+@keyframes rtsp-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.rtsp-player-container {
+    animation: rtsp-fade-in 0.3s ease;
+}
+
+/* 悬停效果 */
+.rtsp-player-container:hover {
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* 最小化状态 */
+.rtsp-player-container.minimized .rtsp-resize-handle {
+    display: none;
+}

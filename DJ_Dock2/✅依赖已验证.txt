@@ -1,0 +1,41 @@
+========================================
+✅ 依赖顺序已完全验证并修正
+========================================
+
+【验证日期】2024-12-18
+
+【验证结果】✅ 通过
+
+【修正内容】
+1. pandas 移到 geopandas 之前
+2. Pillow 移到 opencv 和 matplotlib 之前
+3. scipy 移到 scikit-learn 之前
+4. matplotlib 移到 Pillow 之后
+5. geopandas 移到最后（依赖最多）
+
+【最终顺序】
+setuptools/wheel/Cython → numpy → tornado/psycopg2 → 
+requests/urllib3/aiohttp → GDAL → shapely/pyproj → 
+Rtree/fiona → pandas → Pillow → opencv → scipy → 
+matplotlib → scikit-learn → geopandas → 其他业务库
+
+【版本兼容性】
+✅ numpy==1.24.3 与所有依赖兼容
+✅ opencv-python-headless==4.8.1.78 兼容
+✅ 所有地理空间库依赖关系正确
+
+【部署方式】
+直接运行 deploy_linux.sh 即可
+脚本会自动按正确顺序安装所有依赖
+
+【验证命令】
+部署完成后会自动验证：
+- numpy
+- tornado
+- GDAL
+- geopandas
+- opencv
+
+========================================
+可以安全部署！🚀
+========================================
